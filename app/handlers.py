@@ -13,6 +13,7 @@ from pypdf import PdfReader
 from app.config import ADMIN_CHAT_ID, SKILL_FILES, TELEGRAM_CHUNK_SIZE
 from app import database as db
 from app.llm import ask_mentor, transcribe_voice
+from app.skill_repo import publish_skill_async
 
 logger = logging.getLogger(__name__)
 router = Router()
@@ -172,7 +173,8 @@ async def on_document(message: Message) -> None:
                 return
             content = tmp_path.read_text(encoding="utf-8")
             db.write_skill(skill_name, content)
-            await message.answer(f"Навык {skill_name} перезаписан.")
+            published = await publish_skill_async(skill_name)
+            await message.answer(f"Навык {skill_name} записан в skills/.\n{published}")
             return
 
         await message.answer("Поддерживаются только PDF-резюме и .md навыки.")

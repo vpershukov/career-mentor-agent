@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import csv
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from app import database as db
+from app import skill_repo
 from app.config import SKILL_FILES
 from app.database import TODO_STUB_PREFIX
 from app.llm import execute_tool
@@ -127,3 +130,43 @@ async def test_save_resume_and_export_csv(storage: Path) -> None:
     assert "Beta" in context
     assert "Hiring loop" in context
     assert "Повторил STAR" in context
+
+
+def _git(repo: Path, *args: str) -> None:
+    env = {
+        **os.environ,
+        "GIT_AUTHOR_NAME": "test",
+        "GIT_AUTHOR_EMAIL": "test@example.com",
+        "GIT_COMMITTER_NAME": "test",
+        "GIT_COMMITTER_EMAIL": "test@example.com",
+    }
+    subprocess.run(["git", *args], cwd=repo, env=env, check=True, capture_output=True, text=True)
+
+
+def test_publish_skill_commits_and_pushes(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    origin = tmp_path / "origin.git"
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "init", "--bare", "-b", "main", str(origin)], check=True, capture_output=True)
+    repo.mkdir()
+    skills = repo / "skills"
+    skills.mkdir()
+    (skills / "networking.md").write_text("старый текст\n", encoding="utf-8")
+    _git(repo, "init", "-b", "main")
+    _git(repo, "add", "skills/networking.md")
+    _git(repo, "commit", "-m", "init skill")
+    _git(repo, "remote", "add", "origin", str(origin))
+    _git(repo, "push", "-u", "origin", "main")
+
+    (skills / "networking.md").write_text("новый текст навыка\n", encoding="utf-8")
+    monkeypatch.setattr(skill_repo, "BASE_DIR", repo)
+
+    result = skill_repo.publish_skill("networking.md")
+
+    assert "Навык на GitHub:" in result
+    shown = subprocess.run(
+        ["git", "--git-dir", str(origin), "show", "main:skills/networking.md"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert shown.stdout == "новый текст навыка\n"
