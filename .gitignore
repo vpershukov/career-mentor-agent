@@ -1,0 +1,17 @@
+.env
+mentor.db
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+exports/
+temp_*
+.DS_Store
+.idea/
+*.egg-info/
+dist/
+build/
