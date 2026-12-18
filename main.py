@@ -5,11 +5,12 @@ import logging
 from zoneinfo import ZoneInfo
 
 from aiogram import Bot, Dispatcher
+from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.types import FSInputFile
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
 
-from app.config import ADMIN_CHAT_ID, BOT_TOKEN, TIMEZONE, require_runtime_config
+from app.config import ADMIN_CHAT_ID, BOT_TOKEN, PROXY_URL, TIMEZONE, require_runtime_config
 from app.database import backup_db_path, init_storage
 from app.handlers import AdminOnlyMiddleware, router
 from app.llm import ask_mentor
@@ -96,7 +97,8 @@ async def main() -> None:
     require_runtime_config()
     await init_storage()
 
-    bot = Bot(token=BOT_TOKEN)
+    session = AiohttpSession(proxy=PROXY_URL) if PROXY_URL else None
+    bot = Bot(token=BOT_TOKEN, session=session)
     dp = Dispatcher()
     router.message.middleware(AdminOnlyMiddleware())
     dp.include_router(router)

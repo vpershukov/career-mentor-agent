@@ -14,6 +14,7 @@ EXPORTS_DIR = BASE_DIR / "exports"
 TIMEZONE = "Europe/Moscow"
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
+PROXY_URL = os.getenv("PROXY_URL")
 PROXYAPI_KEY = os.getenv("PROXYAPI_KEY", "").strip()
 MODEL_NAME = os.getenv("MODEL_NAME", "gpt-4o").strip() or "gpt-4o"
 
