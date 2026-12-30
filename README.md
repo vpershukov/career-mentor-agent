@@ -10,21 +10,21 @@ Python 3.11+, aiogram 3.15, AsyncOpenAI через ProxyAPI, aiosqlite, APSchedu
 
 ## Деплой на Linux VPS (systemd)
 
-1. Скопируйте проект, например в `/opt/career-mentor-bot`.
+1. Скопируйте проект, например в `/opt/career-mentor-agent`.
 2. Создайте venv, поставьте зависимости, положите `.env` рядом с `main.py`.
-3. Unit-файл `/etc/systemd/system/career-mentor-bot.service`:
+3. Unit-файл `/etc/systemd/system/career-mentor-agent.service`:
 
 ```ini
 [Unit]
-Description=Career Mentor Telegram bot
+Description=Career Mentor agent with Telegram integration
 After=network.target
 
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/opt/career-mentor-bot
+WorkingDirectory=/opt/career-mentor-agent
 Environment=PYTHONUNBUFFERED=1
-ExecStart=/opt/career-mentor-bot/venv/bin/python /opt/career-mentor-bot/main.py
+ExecStart=/opt/career-mentor-agent/venv/bin/python /opt/career-mentor-agent/main.py
 Restart=always
 RestartSec=5
 
@@ -34,8 +34,8 @@ WantedBy=multi-user.target
 
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable --now career-mentor-bot
-sudo journalctl -u career-mentor-bot -f
+sudo systemctl enable --now career-mentor-agent
+sudo journalctl -u career-mentor-agent -f
 ```
 
 Cron (Europe/Moscow): будни 09:30 — утренний план, будни 20:30 — напоминание об итогах, ежедневно 23:00 — бэкап `mentor.db` в Telegram.
